@@ -288,7 +288,7 @@
     .eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      justify-content: center;
       font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
       font-size: 0.66rem;
       font-weight: 500;
@@ -296,25 +296,10 @@
       text-transform: uppercase;
       color: var(--text-muted);
       margin-bottom: 22px;
-      padding: 6px 13px 6px 11px;
+      padding: 6px 14px;
       border-radius: 999px;
       border: 1px solid var(--border-soft);
       background: rgba(15, 22, 30, 0.48);
-    }
-
-    .eyebrow-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px rgba(109, 187, 205, 0.65);
-      animation: dot-breathe 3.2s ease-in-out infinite;
-      flex-shrink: 0;
-    }
-
-    @keyframes dot-breathe {
-      0%, 100% { opacity: 0.6; transform: scale(0.92); }
-      50% { opacity: 1; transform: scale(1.12); }
     }
 
     .headline {
@@ -602,31 +587,53 @@
       opacity: 1;
     }
 
-    .spinner-wrap {
-      position: relative;
-      width: 40px;
-      height: 40px;
+    .wave-loader {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 4px;
     }
 
-    .spinner-track {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 1.5px solid rgba(190, 218, 232, 0.14);
+    .wave-blade {
+      width: 2.2px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(144, 210, 224, 0.16) 0%,
+        rgba(168, 224, 236, 0.92) 50%,
+        rgba(144, 210, 224, 0.16) 100%
+      );
+      transform-origin: center center;
+      transform: scaleY(0.18);
+      opacity: 0.42;
+      animation: blade-wave 1.28s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      will-change: transform, opacity;
     }
 
-    .spinner-arc {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 1.5px solid transparent;
-      border-top-color: var(--accent-bright);
-      border-right-color: rgba(109, 187, 205, 0.35);
-      animation: spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
-    }
+    .wave-blade:nth-child(1) { animation-delay: 0s;    --blade-peak: 0.46; }
+    .wave-blade:nth-child(2) { animation-delay: 0.11s; --blade-peak: 0.72; }
+    .wave-blade:nth-child(3) { animation-delay: 0.22s; --blade-peak: 0.92; }
+    .wave-blade:nth-child(4) { animation-delay: 0.33s; --blade-peak: 1.00; }
+    .wave-blade:nth-child(5) { animation-delay: 0.44s; --blade-peak: 0.92; }
+    .wave-blade:nth-child(6) { animation-delay: 0.55s; --blade-peak: 0.72; }
+    .wave-blade:nth-child(7) { animation-delay: 0.66s; --blade-peak: 0.46; }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    @keyframes blade-wave {
+      0%, 100% {
+        transform: scaleY(0.16);
+        opacity: 0.26;
+      }
+      45% {
+        transform: scaleY(var(--blade-peak));
+        opacity: 0.94;
+      }
+      75% {
+        transform: scaleY(0.24);
+        opacity: 0.36;
+      }
     }
 
     .loader-label {
@@ -760,8 +767,8 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 6px 14px;
-      min-height: 28px;
+      gap: 9px;
+      min-height: 34px;
       opacity: 0;
       transform: translate3d(0, 8px, 0);
       pointer-events: none;
@@ -777,26 +784,53 @@
     }
 
     .secondary-btn {
-      background: transparent;
-      border: none;
-      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
       border-radius: 999px;
+      border: 1px solid rgba(200, 222, 236, 0.11);
+      background: rgba(255, 255, 255, 0.032);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
       font-family: inherit;
-      font-size: 0.81rem;
-      font-weight: 450;
+      font-size: 0.79rem;
+      font-weight: 500;
       letter-spacing: -0.005em;
-      color: var(--text-subtle);
+      line-height: 1;
+      color: rgba(204, 219, 230, 0.70);
       cursor: pointer;
       touch-action: manipulation;
       transition:
         color 0.22s ease,
         background-color 0.22s ease,
-        transform 0.16s ease;
+        border-color 0.22s ease,
+        transform 0.18s var(--ease-out-expo);
+    }
+
+    .secondary-btn svg {
+      width: 12.5px;
+      height: 12.5px;
+      opacity: 0.72;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--ease-out-expo), opacity 0.22s ease;
     }
 
     .secondary-btn:hover {
-      color: rgba(226, 238, 245, 0.92);
-      background: rgba(190, 222, 234, 0.065);
+      color: rgba(236, 243, 247, 0.94);
+      background: rgba(255, 255, 255, 0.068);
+      border-color: rgba(200, 222, 236, 0.22);
+    }
+
+    .secondary-btn:hover svg {
+      opacity: 0.96;
+    }
+
+    #btn-back:hover svg {
+      transform: translateX(-2px);
+    }
+
+    #btn-switch:hover svg {
+      transform: rotate(180deg);
     }
 
     .secondary-btn:active {
@@ -806,14 +840,6 @@
     .secondary-btn:focus-visible {
       outline: 2px solid var(--accent-bright);
       outline-offset: 2px;
-    }
-
-    .secondary-sep {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: rgba(186, 206, 220, 0.24);
-      pointer-events: none;
     }
 
     /* ── Floating Glassmorphic Audio Pill ────────────────────────────────── */
@@ -1062,6 +1088,79 @@
       border-radius: 4px;
     }
 
+    /* ── Background Play Opt-In Pill ─────────────────────────────────────── */
+    .bgplay-pill {
+      position: fixed;
+      left: max(22px, env(safe-area-inset-left));
+      bottom: max(22px, env(safe-area-inset-bottom));
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 13px 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(18, 24, 32, 0.72) 0%, rgba(10, 14, 19, 0.80) 100%);
+      backdrop-filter: blur(22px) saturate(130%);
+      -webkit-backdrop-filter: blur(22px) saturate(130%);
+      box-shadow:
+        0 14px 36px -12px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.065);
+      color: var(--text-subtle);
+      font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 0.60rem;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      animation: pill-enter 0.75s var(--ease-out-expo) 0.46s forwards;
+      transition:
+        border-color 0.25s ease,
+        color 0.25s ease,
+        background-color 0.25s ease,
+        transform 0.16s ease;
+    }
+
+    .bgplay-pill svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      opacity: 0.78;
+      transition: opacity 0.22s ease, color 0.22s ease;
+    }
+
+    .bgplay-pill:hover {
+      border-color: rgba(200, 222, 236, 0.20);
+      color: var(--text-muted);
+    }
+
+    .bgplay-pill:active {
+      transform: scale(0.95);
+    }
+
+    .bgplay-pill:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
+    }
+
+    .bgplay-pill.is-enabled {
+      border-color: rgba(118, 194, 210, 0.28);
+      color: var(--accent-bright);
+      background: linear-gradient(180deg, rgba(24, 42, 50, 0.78) 0%, rgba(12, 22, 28, 0.84) 100%);
+    }
+
+    .bgplay-pill.is-enabled svg {
+      opacity: 1;
+    }
+
     /* ── Responsive Breakpoints (Mobile Portrait / IG WebView) ───────────── */
     @media (max-width: 520px) {
       .stage {
@@ -1116,6 +1215,17 @@
         padding: 0 11px 0 5px;
       }
 
+      .bgplay-pill {
+        top: max(14px, env(safe-area-inset-top));
+        left: max(14px, env(safe-area-inset-left));
+        bottom: auto;
+        height: 36px;
+        gap: 6px;
+        padding: 0 11px 0 9px;
+        font-size: 0.56rem;
+        letter-spacing: 0.11em;
+      }
+
       .pill-icon-btn {
         width: 26px;
         height: 26px;
@@ -1132,6 +1242,11 @@
         padding: 0 9px 0 4px;
       }
 
+      .bgplay-pill {
+        padding: 0 9px 0 8px;
+        gap: 5px;
+      }
+
       .vol-slider {
         width: 38px;
       }
@@ -1139,9 +1254,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       .glow-orb,
-      .eyebrow-dot,
       .audio-pill.is-playing:not(.is-muted) .eq-bar,
-      .spinner-arc,
+      .wave-blade,
       .loader-shimmer::after {
         animation: none !important;
       }
@@ -1152,7 +1266,8 @@
         animation: none !important;
       }
 
-      .audio-pill {
+      .audio-pill,
+      .bgplay-pill {
         opacity: 1 !important;
         transform: none !important;
         animation: none !important;
@@ -1191,7 +1306,6 @@
         aria-label="Quick vibe check"
       >
         <div class="eyebrow reveal reveal--1">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
           <span>QUICK VIBE CHECK</span>
         </div>
 
@@ -1281,9 +1395,14 @@
 
           <!-- Matte dark buffering overlay -->
           <div class="player-loader" id="player-loader" aria-live="polite" aria-hidden="true">
-            <div class="spinner-wrap" aria-hidden="true">
-              <div class="spinner-track"></div>
-              <div class="spinner-arc"></div>
+            <div class="wave-loader" aria-hidden="true">
+              <span class="wave-blade"></span>
+              <span class="wave-blade"></span>
+              <span class="wave-blade"></span>
+              <span class="wave-blade"></span>
+              <span class="wave-blade"></span>
+              <span class="wave-blade"></span>
+              <span class="wave-blade"></span>
             </div>
             <span class="loader-label" id="loader-label">LOADING</span>
           </div>
@@ -1302,14 +1421,47 @@
           <p class="player-subtitle" id="player-subtitle">&nbsp;</p>
 
           <div class="secondary-row" id="secondary-row" aria-hidden="true">
-            <button type="button" class="secondary-btn" id="btn-back">← Back</button>
-            <span class="secondary-sep" aria-hidden="true"></span>
-            <button type="button" class="secondary-btn" id="btn-switch">Watch the other one</button>
+            <button type="button" class="secondary-btn" id="btn-back">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.5 8H3.8" />
+                <path d="M7.2 4.4 3.5 8l3.7 3.6" />
+              </svg>
+              <span>Back</span>
+            </button>
+            <button type="button" class="secondary-btn" id="btn-switch">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11.6 3.2 13.8 5.4l-2.2 2.2" />
+                <path d="M2.2 5.4h11.3" />
+                <path d="M4.4 12.8 2.2 10.6l2.2-2.2" />
+                <path d="M13.8 10.6H2.5" />
+              </svg>
+              <span>Watch the other one</span>
+            </button>
           </div>
         </div>
       </section>
     </div>
   </main>
+
+  <!-- Background Play Opt-In Toggle -->
+  <button
+    id="bgplay-toggle"
+    type="button"
+    class="bgplay-pill"
+    aria-pressed="false"
+    aria-label="Allow background playback when page loses focus"
+    title="Keep playing when tab or window loses focus"
+  >
+    <svg id="icon-bgplay-off" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2.2" y="3.2" width="11.6" height="8.6" rx="2" />
+      <path d="M6.6 6.2v2.6M9.4 6.2v2.6" />
+    </svg>
+    <svg id="icon-bgplay-on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+      <rect x="2.2" y="3.2" width="11.6" height="8.6" rx="2" />
+      <path d="M6.6 5.8v3.4l3-1.7-3-1.7Z" fill="currentColor" stroke="none" />
+    </svg>
+    <span>BG PLAY</span>
+  </button>
 
   <!-- Floating Glassmorphic Audio Pill -->
   <aside
@@ -1412,6 +1564,9 @@
       const iconVolOn = document.getElementById("icon-vol-on");
       const iconVolOff = document.getElementById("icon-vol-off");
       const bgmVolumeSlider = document.getElementById("bgm-volume");
+      const bgplayToggle = document.getElementById("bgplay-toggle");
+      const iconBgplayOff = document.getElementById("icon-bgplay-off");
+      const iconBgplayOn = document.getElementById("icon-bgplay-on");
 
       const VIDEOS = {
         pokecito: {
@@ -1447,6 +1602,11 @@
       let bgmFadeToken = 0;
       let logicalVolume = DEFAULT_BGM_VOLUME;
       let gestureUnlockAttached = false;
+
+      // Focus / background-play policy (paused on blur/hidden by default)
+      let allowBackgroundPlay = false;
+      let autoPausedBgm = false;
+      let autoPausedVideoKey = null;
 
       // Secondary row reveal tracking (based on actual playback time)
       let secondaryRevealed = false;
@@ -1567,11 +1727,11 @@
           detachGestureUnlock();
           return;
         }
-        // Do not start BGM if user's very first tap is on a choice button or inside the audio pill
+        // Do not start BGM if user's very first tap is on a choice button or floating control pill
         if (
           event.target &&
           typeof event.target.closest === "function" &&
-          event.target.closest(".choice-btn, .audio-pill")
+          event.target.closest(".choice-btn, .audio-pill, .bgplay-pill")
         ) {
           if (event.target.closest(".choice-btn")) {
             detachGestureUnlock();
@@ -1762,6 +1922,106 @@
 
       bgm.addEventListener("play", syncBgmUI);
       bgm.addEventListener("pause", syncBgmUI);
+
+      /* ── Focus / Background Play Control ──────────────────────────────── */
+      function syncBgPlayUI() {
+        bgplayToggle.classList.toggle("is-enabled", allowBackgroundPlay);
+        bgplayToggle.setAttribute("aria-pressed", String(allowBackgroundPlay));
+        iconBgplayOff.style.display = allowBackgroundPlay ? "none" : "block";
+        iconBgplayOn.style.display = allowBackgroundPlay ? "block" : "none";
+        bgplayToggle.setAttribute(
+          "aria-label",
+          allowBackgroundPlay
+            ? "Background play enabled — tap to pause when leaving page"
+            : "Background play off — tap to keep playing when leaving page"
+        );
+      }
+
+      bgplayToggle.addEventListener("click", () => {
+        allowBackgroundPlay = !allowBackgroundPlay;
+        if (allowBackgroundPlay) {
+          autoPausedBgm = false;
+          autoPausedVideoKey = null;
+        }
+        syncBgPlayUI();
+      });
+
+      function pauseForUnfocus() {
+        if (allowBackgroundPlay) return;
+        const inFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (inFullscreen && !document.hidden) return;
+
+        // Pause BGM if active on the gate view
+        if (activeView === "gate" && !bgm.paused && !isFadingOutForVideo) {
+          cancelBgmFade();
+          bgm.pause();
+          setMediaVolume(effectiveTargetVolume());
+          autoPausedBgm = true;
+          syncBgmUI();
+        } else if (isFadingOutForVideo && !bgm.paused) {
+          cancelBgmFade();
+          bgm.pause();
+          isFadingOutForVideo = false;
+          setMediaVolume(effectiveTargetVolume());
+          syncBgmUI();
+        }
+
+        // Pause active video if playing on the player view
+        if (activeView === "player" && activeKey && VIDEOS[activeKey]) {
+          const v = VIDEOS[activeKey].el;
+          if (!v.paused && !v.ended) {
+            v.pause();
+            autoPausedVideoKey = activeKey;
+          }
+        }
+      }
+
+      function resumeFromFocus() {
+        if (document.hidden) return;
+
+        if (autoPausedVideoKey && activeView === "player" && activeKey === autoPausedVideoKey) {
+          const key = autoPausedVideoKey;
+          autoPausedVideoKey = null;
+          const v = VIDEOS[key].el;
+          if (v.paused && !v.ended) {
+            const p = v.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(() => {});
+            }
+          }
+          return;
+        }
+
+        if (autoPausedBgm) {
+          autoPausedBgm = false;
+          if (activeView === "gate" && !userPausedBgm && bgm.paused) {
+            setMediaVolume(0);
+            const p = bgm.play();
+            if (p && typeof p.then === "function") {
+              p.then(() => {
+                syncBgmUI();
+                if (activeView === "gate" && !isFadingOutForVideo && !userPausedBgm) {
+                  fadeBgmTo(effectiveTargetVolume(), 380);
+                }
+              }).catch(() => {
+                setMediaVolume(effectiveTargetVolume());
+                syncBgmUI();
+              });
+            }
+          }
+        }
+      }
+
+      window.addEventListener("blur", pauseForUnfocus);
+      window.addEventListener("focus", resumeFromFocus);
+      window.addEventListener("pagehide", pauseForUnfocus);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          pauseForUnfocus();
+        } else {
+          resumeFromFocus();
+        }
+      });
 
       /* ── Hover Ducking & Subtle Magnetic Button Feedback ──────────────── */
       function setDucking(active) {
@@ -2004,6 +2264,8 @@
           VIDEOS[prevKey].el.hidden = true;
         }
 
+        autoPausedBgm = false;
+        autoPausedVideoKey = null;
         activeKey = key;
         isDucking = false;
         audioPill.classList.remove("is-ducked");
@@ -2073,6 +2335,8 @@
         stopRevealClock();
         hideFallback();
         setLoader(false);
+        autoPausedVideoKey = null;
+        autoPausedBgm = false;
 
         if (activeKey && VIDEOS[activeKey]) {
           pauseAndResetVideo(VIDEOS[activeKey].el, true);
@@ -2263,6 +2527,7 @@
 
       /* ── Boot ─────────────────────────────────────────────────────────── */
       syncBgmUI();
+      syncBgPlayUI();
       tryInitialBgmAutoplay();
     })();
   </script>
