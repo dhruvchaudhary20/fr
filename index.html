@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080a0d" />
+  <meta name="color-scheme" content="dark" />
+  <title>Quick Vibe Check</title>
+  <meta name="description" content="Have you ever watched Pokémon?" />
+  <meta property="og:title" content="Quick Vibe Check" />
+  <meta property="og:description" content="Have you ever watched Pokémon?" />
+  <meta property="og:type" content="website" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080a0d'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%236dbbcd' stroke-opacity='.55' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%236dbbcd'/%3E%3C/svg%3E"
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg: #080a0d;
+      --surface-top: rgba(20, 27, 35, 0.66);
+      --surface-bottom: rgba(10, 14, 19, 0.76);
+      --player-matte: #0d1015;
+      --border: rgba(200, 222, 236, 0.095);
+      --border-soft: rgba(200, 222, 236, 0.06);
+      --border-accent: rgba(118, 194, 210, 0.30);
+      --text: #eef3f6;
+      --text-muted: rgba(202, 218, 229, 0.64);
+      --text-subtle: rgba(178, 198, 212, 0.44);
+      --accent: #6dbbcd;
+      --accent-bright: #90d2e0;
+      --accent-dim: rgba(109, 187, 205, 0.14);
+      --slate-glow: rgba(68, 108, 130, 0.18);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-card: 26px;
+      --radius-video: 16px;
+      --vol-pct: 22%;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100%;
+      min-height: 100svh;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+      background: rgba(109, 187, 205, 0.24);
+      color: var(--text);
+    }
+
+    /* ── Ambient Background Layers ─────────────────────────────────────────── */
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(1100px 760px at 50% -8%, rgba(28, 48, 60, 0.22), transparent 62%),
+        var(--bg);
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(88px);
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    .glow-orb--primary {
+      width: 58vmax;
+      height: 58vmax;
+      top: -18vmax;
+      left: 50%;
+      margin-left: -29vmax;
+      background: radial-gradient(circle, rgba(58, 120, 138, 0.20) 0%, rgba(28, 64, 78, 0.08) 44%, transparent 72%);
+      animation: drift-primary 22s ease-in-out infinite alternate;
+    }
+
+    .glow-orb--slate {
+      width: 48vmax;
+      height: 48vmax;
+      bottom: -20vmax;
+      left: -10vmax;
+      background: radial-gradient(circle, rgba(54, 86, 108, 0.22) 0%, rgba(20, 38, 52, 0.08) 48%, transparent 74%);
+      animation: drift-slate 26s ease-in-out infinite alternate;
+    }
+
+    .glow-orb--teal {
+      width: 44vmax;
+      height: 44vmax;
+      bottom: -14vmax;
+      right: -12vmax;
+      background: radial-gradient(circle, rgba(44, 114, 126, 0.16) 0%, rgba(16, 42, 50, 0.06) 50%, transparent 74%);
+      animation: drift-teal 29s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift-primary {
+      0% { transform: translate3d(-4%, 0%, 0) scale(1); opacity: 0.85; }
+      50% { transform: translate3d(5%, 6%, 0) scale(1.06); opacity: 1; }
+      100% { transform: translate3d(-2%, 10%, 0) scale(0.96); opacity: 0.8; }
+    }
+
+    @keyframes drift-slate {
+      0% { transform: translate3d(0%, 0%, 0) scale(1); opacity: 0.78; }
+      100% { transform: translate3d(12%, -10%, 0) scale(1.1); opacity: 0.95; }
+    }
+
+    @keyframes drift-teal {
+      0% { transform: translate3d(0%, 0%, 0) scale(1.04); opacity: 0.72; }
+      100% { transform: translate3d(-10%, -12%, 0) scale(0.95); opacity: 0.96; }
+    }
+
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.036;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      mix-blend-mode: screen;
+    }
+
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 38%, rgba(4, 6, 8, 0.62) 100%);
+    }
+
+    /* ── Main Stage & Layered Crossfade Shell ────────────────────────────── */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      min-height: 100svh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
+
+    .view-shell {
+      width: 100%;
+      max-width: 840px;
+      display: grid;
+      grid-template-areas: "slot";
+      align-items: center;
+      justify-items: center;
+    }
+
+    /* ── Shared Glass Card Surface ───────────────────────────────────────── */
+    .glass-card {
+      grid-area: slot;
+      position: relative;
+      width: 100%;
+      background: linear-gradient(168deg, var(--surface-top) 0%, var(--surface-bottom) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      backdrop-filter: blur(26px) saturate(128%);
+      -webkit-backdrop-filter: blur(26px) saturate(128%);
+      box-shadow:
+        0 32px 80px -24px rgba(0, 0, 0, 0.78),
+        0 8px 28px -12px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.065),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.015);
+      will-change: transform, opacity, filter;
+      transition:
+        opacity 0.46s var(--ease-smooth),
+        transform 0.56s var(--ease-out-expo),
+        filter 0.46s var(--ease-smooth),
+        visibility 0s linear 0.5s;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(176, 224, 236, 0.055) 0%,
+        rgba(176, 224, 236, 0.01) 18%,
+        transparent 45%
+      );
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 1px;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(160, 218, 232, 0.30) 50%,
+        transparent 100%
+      );
+    }
+
+    .glass-card.is-hidden {
+      opacity: 0;
+      filter: blur(11px);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .glass-card.is-active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: blur(0px);
+      pointer-events: auto;
+      visibility: visible;
+      transition:
+        opacity 0.52s var(--ease-smooth) 0.06s,
+        transform 0.62s var(--ease-out-expo) 0.06s,
+        filter 0.52s var(--ease-smooth) 0.06s,
+        visibility 0s linear 0s;
+    }
+
+    /* ── Gate Card ───────────────────────────────────────────────────────── */
+    .gate-card {
+      max-width: 500px;
+      padding: 46px 36px 40px;
+      text-align: center;
+      transform-origin: center center;
+    }
+
+    .gate-card.is-hidden {
+      transform: translate3d(0, -10px, 0) scale(0.955);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+      padding: 6px 13px 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 22, 30, 0.48);
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(109, 187, 205, 0.65);
+      animation: dot-breathe 3.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes dot-breathe {
+      0%, 100% { opacity: 0.6; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .headline {
+      font-size: clamp(1.7rem, 5.1vw, 2.3rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.032em;
+      color: var(--text);
+      text-wrap: balance;
+      margin-bottom: 34px;
+      background: linear-gradient(180deg, #f5f9fb 0%, #c8d8e2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Staggered Load Entrance */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+      animation: reveal-up 0.78s var(--ease-out-expo) forwards;
+    }
+
+    .reveal--1 { animation-delay: 0.08s; }
+    .reveal--2 { animation-delay: 0.18s; }
+    .reveal--3 { animation-delay: 0.29s; }
+    .reveal--4 { animation-delay: 0.37s; }
+
+    @keyframes reveal-up {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* Choice Buttons */
+    .choices {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .choice-slot {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+    }
+
+    .choice-btn {
+      --mx: 50%;
+      --my: 50%;
+      --tx: 0px;
+      --ty: 0px;
+      --btn-scale: 1;
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 13px 18px 13px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 500;
+      letter-spacing: -0.012em;
+      line-height: 1;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      transform: translate3d(var(--tx), var(--ty), 0) scale(var(--btn-scale));
+      transition:
+        transform 0.26s var(--ease-out-expo),
+        border-color 0.28s ease,
+        background-color 0.28s ease,
+        box-shadow 0.32s ease,
+        color 0.24s ease;
+    }
+
+    .choice-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        130px circle at var(--mx) var(--my),
+        rgba(176, 228, 240, 0.16),
+        transparent 72%
+      );
+      transition: opacity 0.3s ease;
+    }
+
+    .choice-btn--primary {
+      background: linear-gradient(180deg, rgba(102, 180, 198, 0.20) 0%, rgba(48, 108, 124, 0.14) 100%);
+      border-color: var(--border-accent);
+      box-shadow:
+        0 10px 26px -14px rgba(24, 102, 122, 0.55),
+        inset 0 1px 0 rgba(210, 242, 250, 0.14);
+    }
+
+    .choice-btn--secondary {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border-color: rgba(200, 222, 236, 0.14);
+      color: rgba(232, 240, 245, 0.90);
+      box-shadow:
+        0 10px 24px -16px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .choice-btn:hover {
+        --btn-scale: 1.022;
+      }
+
+      .choice-btn:hover::before {
+        opacity: 1;
+      }
+
+      .choice-btn--primary:hover {
+        border-color: rgba(144, 210, 224, 0.50);
+        background: linear-gradient(180deg, rgba(114, 194, 212, 0.26) 0%, rgba(56, 124, 142, 0.19) 100%);
+        box-shadow:
+          0 16px 34px -14px rgba(64, 162, 184, 0.42),
+          inset 0 1px 0 rgba(220, 248, 255, 0.22);
+      }
+
+      .choice-btn--secondary:hover {
+        border-color: rgba(190, 218, 232, 0.28);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
+        color: #ffffff;
+        box-shadow:
+          0 14px 30px -14px rgba(0, 0, 0, 0.72),
+          inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      }
+
+      .choice-btn:hover .badge-img--pokeball {
+        transform: scale(1.27) rotate(8deg);
+      }
+
+      .choice-btn:hover .badge-img--notes {
+        transform: scale(1.18) rotate(-5deg);
+      }
+    }
+
+    .choice-btn:active {
+      --btn-scale: 0.968;
+      transition-duration: 0.1s;
+    }
+
+    .choice-btn:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 3px;
+    }
+
+    .choice-label {
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    /* Circular Thumbnail Avatar Badges */
+    .btn-badge {
+      position: relative;
+      z-index: 1;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: #0d1218;
+    }
+
+    .btn-badge--pokeball {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18),
+        0 4px 12px rgba(0, 0, 0, 0.42);
+    }
+
+    .btn-badge--notes {
+      background: rgba(14, 19, 25, 0.96);
+      box-shadow:
+        inset 0 0 0 1px rgba(198, 222, 236, 0.16),
+        0 4px 12px rgba(0, 0, 0, 0.36);
+    }
+
+    .badge-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.38s var(--ease-out-expo);
+      pointer-events: none;
+    }
+
+    /* Measured bbox of Pokéball black ring is 880/1024 → scale 1.22 trims any white edge cleanly */
+    .badge-img--pokeball {
+      transform: scale(1.22);
+    }
+
+    /* Solid white background inverted to black + screen blend leaves pure white music notes */
+    .badge-img--notes {
+      filter: invert(1) contrast(1.22) brightness(1.06);
+      mix-blend-mode: screen;
+      transform: scale(1.08);
+    }
+
+    /* ── Video Player Card ───────────────────────────────────────────────── */
+    .player-card {
+      max-width: 820px;
+      padding: 16px 16px 20px;
+      transform-origin: center center;
+    }
+
+    .player-card.is-hidden {
+      transform: translate3d(0, 14px, 0) scale(0.965);
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-color: var(--player-matte);
+      border-radius: var(--radius-video);
+      overflow: hidden;
+      border: 1px solid rgba(200, 222, 236, 0.085);
+      box-shadow:
+        0 18px 44px -18px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+    }
+
+    .player-video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background-color: var(--player-matte);
+    }
+
+    .player-video[hidden] {
+      display: none;
+    }
+
+    /* Buffering / Loading Overlay */
+    .player-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      background: rgba(13, 16, 21, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 4;
+    }
+
+    .player-loader.is-visible {
+      opacity: 1;
+    }
+
+    .spinner-wrap {
+      position: relative;
+      width: 40px;
+      height: 40px;
+    }
+
+    .spinner-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(190, 218, 232, 0.14);
+    }
+
+    .spinner-arc {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      border-top-color: var(--accent-bright);
+      border-right-color: rgba(109, 187, 205, 0.35);
+      animation: spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-label {
+      font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .loader-shimmer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 5;
+    }
+
+    .loader-shimmer.is-visible {
+      opacity: 1;
+    }
+
+    .loader-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 42%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(144, 210, 224, 0.72) 50%,
+        transparent 100%
+      );
+      animation: shimmer 1.35s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* Playback Error / Blocked Overlay */
+    .player-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(13, 16, 21, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+    }
+
+    .player-fallback.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .fallback-msg {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 300px;
+      line-height: 1.5;
+    }
+
+    .fallback-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-accent);
+      background: var(--accent-dim);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .fallback-btn:hover {
+      background: rgba(109, 187, 205, 0.22);
+      border-color: rgba(144, 210, 224, 0.48);
+    }
+
+    .fallback-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Subtitle & Delayed Secondary Controls */
+    .player-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 18px 8px 2px;
+      gap: 12px;
+    }
+
+    .player-subtitle {
+      font-size: clamp(0.95rem, 2.6vw, 1.05rem);
+      font-weight: 500;
+      letter-spacing: -0.014em;
+      color: rgba(235, 242, 246, 0.92);
+      line-height: 1.4;
+      transition: opacity 0.26s ease, transform 0.3s var(--ease-out-expo);
+    }
+
+    .player-subtitle.is-swapping {
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+    }
+
+    .secondary-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      min-height: 28px;
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
+      pointer-events: none;
+      transition:
+        opacity 0.65s var(--ease-smooth),
+        transform 0.65s var(--ease-out-expo);
+    }
+
+    .secondary-row.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      pointer-events: auto;
+    }
+
+    .secondary-btn {
+      background: transparent;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 450;
+      letter-spacing: -0.005em;
+      color: var(--text-subtle);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition:
+        color 0.22s ease,
+        background-color 0.22s ease,
+        transform 0.16s ease;
+    }
+
+    .secondary-btn:hover {
+      color: rgba(226, 238, 245, 0.92);
+      background: rgba(190, 222, 234, 0.065);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .secondary-btn:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
+    }
+
+    .secondary-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(186, 206, 220, 0.24);
+      pointer-events: none;
+    }
+
+    /* ── Floating Glassmorphic Audio Pill ────────────────────────────────── */
+    .audio-pill {
+      position: fixed;
+      right: max(22px, env(safe-area-inset-right));
+      bottom: max(22px, env(safe-area-inset-bottom));
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 13px 0 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(18, 24, 32, 0.72) 0%, rgba(10, 14, 19, 0.80) 100%);
+      backdrop-filter: blur(22px) saturate(130%);
+      -webkit-backdrop-filter: blur(22px) saturate(130%);
+      box-shadow:
+        0 14px 36px -12px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      animation: pill-enter 0.75s var(--ease-out-expo) 0.42s forwards;
+      transition:
+        border-color 0.28s ease,
+        box-shadow 0.28s ease;
+    }
+
+    @keyframes pill-enter {
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .audio-pill.is-playing:not(.is-muted) {
+      border-color: rgba(118, 194, 210, 0.22);
+    }
+
+    .pill-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.14s ease;
+    }
+
+    .pill-icon-btn--play {
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text);
+    }
+
+    .audio-pill.is-playing:not(.is-muted) .pill-icon-btn--play {
+      background: rgba(109, 187, 205, 0.15);
+      color: var(--accent-bright);
+    }
+
+    .pill-icon-btn:hover {
+      color: #ffffff;
+      background: rgba(190, 222, 234, 0.11);
+    }
+
+    .pill-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .pill-icon-btn:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
+    }
+
+    .pill-icon-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    .pill-icon-btn--mute svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      height: 12px;
+      width: 14px;
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 2px;
+      height: 100%;
+      border-radius: 2px;
+      background: var(--text-subtle);
+      transform-origin: bottom center;
+      transform: scaleY(0.22);
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .audio-pill.is-playing:not(.is-muted) .eq-bar {
+      background: var(--accent);
+    }
+
+    .audio-pill.is-playing:not(.is-muted) .eq-bar:nth-child(1) {
+      animation: eq-bounce-1 0.92s ease-in-out infinite;
+    }
+
+    .audio-pill.is-playing:not(.is-muted) .eq-bar:nth-child(2) {
+      animation: eq-bounce-2 0.78s ease-in-out infinite 0.12s;
+    }
+
+    .audio-pill.is-playing:not(.is-muted) .eq-bar:nth-child(3) {
+      animation: eq-bounce-3 1.04s ease-in-out infinite 0.24s;
+    }
+
+    .audio-pill.is-ducked.is-playing:not(.is-muted) .eq-bar {
+      opacity: 0.62;
+      animation-duration: 1.4s;
+    }
+
+    @keyframes eq-bounce-1 {
+      0%, 100% { transform: scaleY(0.26); }
+      50% { transform: scaleY(0.92); }
+    }
+
+    @keyframes eq-bounce-2 {
+      0%, 100% { transform: scaleY(0.42); }
+      45% { transform: scaleY(1); }
+      80% { transform: scaleY(0.30); }
+    }
+
+    @keyframes eq-bounce-3 {
+      0%, 100% { transform: scaleY(0.22); }
+      55% { transform: scaleY(0.78); }
+    }
+
+    .bgm-label {
+      font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      font-size: 0.61rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--text-subtle);
+      user-select: none;
+      -webkit-user-select: none;
+      line-height: 1;
+      transition: color 0.25s ease;
+    }
+
+    .audio-pill.is-playing:not(.is-muted) .bgm-label {
+      color: var(--text-muted);
+    }
+
+    .pill-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(200, 222, 236, 0.12);
+      flex-shrink: 0;
+    }
+
+    .vol-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vol-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 64px;
+      height: 22px;
+      background: transparent;
+      cursor: pointer;
+      touch-action: none;
+      outline: none;
+    }
+
+    .vol-slider::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(
+        90deg,
+        var(--accent) 0%,
+        var(--accent) var(--vol-pct),
+        rgba(200, 222, 236, 0.18) var(--vol-pct),
+        rgba(200, 222, 236, 0.18) 100%
+      );
+    }
+
+    .vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      margin-top: -3.5px;
+      border-radius: 50%;
+      background: #eaf4f7;
+      border: 1px solid rgba(109, 187, 205, 0.45);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      transition: transform 0.16s ease, background-color 0.16s ease;
+    }
+
+    .vol-slider:hover::-webkit-slider-thumb,
+    .vol-slider:active::-webkit-slider-thumb {
+      transform: scale(1.2);
+      background: #ffffff;
+    }
+
+    .vol-slider::-moz-range-track {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(200, 222, 236, 0.18);
+    }
+
+    .vol-slider::-moz-range-progress {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .vol-slider::-moz-range-thumb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #eaf4f7;
+      border: 1px solid rgba(109, 187, 205, 0.45);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    .vol-slider:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* ── Responsive Breakpoints (Mobile Portrait / IG WebView) ───────────── */
+    @media (max-width: 520px) {
+      .stage {
+        padding:
+          max(72px, calc(env(safe-area-inset-top) + 60px))
+          max(16px, env(safe-area-inset-right))
+          max(28px, env(safe-area-inset-bottom))
+          max(16px, env(safe-area-inset-left));
+      }
+
+      .gate-card {
+        padding: 36px 22px 30px;
+        border-radius: 24px;
+      }
+
+      .headline {
+        font-size: clamp(1.56rem, 7vw, 1.92rem);
+        margin-bottom: 28px;
+      }
+
+      .choices {
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      .choice-btn {
+        justify-content: center;
+        padding: 13px 20px 13px 14px;
+        font-size: 0.96rem;
+      }
+
+      .player-card {
+        padding: 11px 11px 17px;
+        border-radius: 22px;
+      }
+
+      .video-frame {
+        border-radius: 13px;
+      }
+
+      .player-footer {
+        padding: 14px 6px 2px;
+        gap: 10px;
+      }
+
+      .audio-pill {
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        bottom: auto;
+        height: 36px;
+        gap: 6px;
+        padding: 0 11px 0 5px;
+      }
+
+      .pill-icon-btn {
+        width: 26px;
+        height: 26px;
+      }
+
+      .vol-slider {
+        width: 48px;
+      }
+    }
+
+    @media (max-width: 345px) {
+      .audio-pill {
+        gap: 5px;
+        padding: 0 9px 0 4px;
+      }
+
+      .vol-slider {
+        width: 38px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glow-orb,
+      .eyebrow-dot,
+      .audio-pill.is-playing:not(.is-muted) .eq-bar,
+      .spinner-arc,
+      .loader-shimmer::after {
+        animation: none !important;
+      }
+
+      .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+
+      .audio-pill {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+
+      .glass-card,
+      .choice-btn,
+      .secondary-row,
+      .player-subtitle {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient matte charcoal / slate-teal background -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="glow-orb glow-orb--primary"></div>
+    <div class="glow-orb glow-orb--slate"></div>
+    <div class="glow-orb glow-orb--teal"></div>
+  </div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- Background music element -->
+  <audio id="bgm-audio" src="supersonic-rocket-ship.mp3" loop preload="auto"></audio>
+
+  <!-- Centered Interactive Stage -->
+  <main class="stage">
+    <div class="view-shell">
+      <!-- Gate Card -->
+      <section
+        id="gate-card"
+        class="glass-card gate-card is-active"
+        aria-label="Quick vibe check"
+      >
+        <div class="eyebrow reveal reveal--1">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>QUICK VIBE CHECK</span>
+        </div>
+
+        <h1 class="headline reveal reveal--2">Have you ever watched Pokémon?</h1>
+
+        <div class="choices">
+          <div class="choice-slot reveal reveal--3">
+            <button
+              id="btn-yes"
+              type="button"
+              class="choice-btn choice-btn--primary"
+              data-choice="pokecito"
+            >
+              <span class="btn-badge btn-badge--pokeball" aria-hidden="true">
+                <img
+                  src="thumb-pokecito.jpg"
+                  alt=""
+                  class="badge-img badge-img--pokeball"
+                  width="34"
+                  height="34"
+                  decoding="async"
+                />
+              </span>
+              <span class="choice-label">Yes, obviously</span>
+            </button>
+          </div>
+
+          <div class="choice-slot reveal reveal--4">
+            <button
+              id="btn-no"
+              type="button"
+              class="choice-btn choice-btn--secondary"
+              data-choice="surprise"
+            >
+              <span class="btn-badge btn-badge--notes" aria-hidden="true">
+                <img
+                  src="thumb-rickroll.jpg"
+                  alt=""
+                  class="badge-img badge-img--notes"
+                  width="34"
+                  height="34"
+                  decoding="async"
+                />
+              </span>
+              <span class="choice-label">Not really</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Video Player Card -->
+      <section
+        id="player-card"
+        class="glass-card player-card is-hidden"
+        aria-label="Video player"
+        aria-hidden="true"
+        inert
+      >
+        <div class="video-frame" id="video-frame">
+          <video
+            id="video-pokecito"
+            class="player-video"
+            src="pokecito.mp4"
+            preload="none"
+            playsinline
+            webkit-playsinline
+            controls
+            hidden
+          ></video>
+
+          <video
+            id="video-surprise"
+            class="player-video"
+            src="rickroll.mp4"
+            preload="none"
+            playsinline
+            webkit-playsinline
+            controls
+            hidden
+          ></video>
+
+          <!-- Matte dark buffering overlay -->
+          <div class="player-loader" id="player-loader" aria-live="polite" aria-hidden="true">
+            <div class="spinner-wrap" aria-hidden="true">
+              <div class="spinner-track"></div>
+              <div class="spinner-arc"></div>
+            </div>
+            <span class="loader-label" id="loader-label">LOADING</span>
+          </div>
+          <div class="loader-shimmer" id="loader-shimmer" aria-hidden="true"></div>
+
+          <!-- Graceful tap-to-play / retry fallback -->
+          <div class="player-fallback" id="player-fallback" aria-hidden="true">
+            <p class="fallback-msg" id="fallback-msg">Tap below to start playback.</p>
+            <button type="button" class="fallback-btn" id="fallback-btn">
+              <span id="fallback-btn-label">Play video</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="player-footer">
+          <p class="player-subtitle" id="player-subtitle">&nbsp;</p>
+
+          <div class="secondary-row" id="secondary-row" aria-hidden="true">
+            <button type="button" class="secondary-btn" id="btn-back">← Back</button>
+            <span class="secondary-sep" aria-hidden="true"></span>
+            <button type="button" class="secondary-btn" id="btn-switch">Watch the other one</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Floating Glassmorphic Audio Pill -->
+  <aside
+    id="audio-pill"
+    class="audio-pill"
+    aria-label="Background music controls"
+  >
+    <button
+      id="bgm-toggle"
+      type="button"
+      class="pill-icon-btn pill-icon-btn--play"
+      aria-label="Play background music"
+      aria-pressed="false"
+      title="Play / Pause"
+    >
+      <svg id="icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d="M4.2 2.75a.6.6 0 0 1 .9-.52l8.4 5.25a.6.6 0 0 1 0 1.04l-8.4 5.25a.6.6 0 0 1-.9-.52V2.75Z" />
+      </svg>
+      <svg id="icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display: none;">
+        <rect x="3.5" y="2.8" width="3.1" height="10.4" rx="1" />
+        <rect x="9.4" y="2.8" width="3.1" height="10.4" rx="1" />
+      </svg>
+    </button>
+
+    <div class="eq-bars" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+
+    <span class="bgm-label">BGM</span>
+
+    <span class="pill-divider" aria-hidden="true"></span>
+
+    <div class="vol-control">
+      <button
+        id="bgm-mute"
+        type="button"
+        class="pill-icon-btn pill-icon-btn--mute"
+        aria-label="Mute background music"
+        aria-pressed="false"
+        title="Mute / Unmute"
+      >
+        <svg id="icon-vol-on" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.4 6.2H5L8.2 3.4v9.2L5 9.8H2.4a.6.6 0 0 1-.6-.6V6.8a.6.6 0 0 1 .6-.6Z" fill="currentColor" stroke="none" />
+          <path d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8" />
+          <path d="M12.7 3.8a6 6 0 0 1 0 8.4" />
+        </svg>
+        <svg id="icon-vol-off" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;">
+          <path d="M2.4 6.2H5L8.2 3.4v9.2L5 9.8H2.4a.6.6 0 0 1-.6-.6V6.8a.6.6 0 0 1 .6-.6Z" fill="currentColor" stroke="none" />
+          <path d="M10.5 6.1l3.6 3.8M14.1 6.1l-3.6 3.8" />
+        </svg>
+      </button>
+
+      <input
+        id="bgm-volume"
+        type="range"
+        class="vol-slider"
+        min="0"
+        max="1"
+        step="0.01"
+        value="0.22"
+        aria-label="Background music volume"
+      />
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canHoverFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      /* ── DOM References ───────────────────────────────────────────────── */
+      const gateCard = document.getElementById("gate-card");
+      const playerCard = document.getElementById("player-card");
+      const btnYes = document.getElementById("btn-yes");
+      const btnNo = document.getElementById("btn-no");
+      const choiceButtons = [btnYes, btnNo];
+
+      const playerLoader = document.getElementById("player-loader");
+      const loaderLabel = document.getElementById("loader-label");
+      const loaderShimmer = document.getElementById("loader-shimmer");
+      const playerFallback = document.getElementById("player-fallback");
+      const fallbackMsg = document.getElementById("fallback-msg");
+      const fallbackBtn = document.getElementById("fallback-btn");
+      const fallbackBtnLabel = document.getElementById("fallback-btn-label");
+      const playerSubtitle = document.getElementById("player-subtitle");
+      const secondaryRow = document.getElementById("secondary-row");
+      const btnBack = document.getElementById("btn-back");
+      const btnSwitch = document.getElementById("btn-switch");
+
+      const bgm = document.getElementById("bgm-audio");
+      const audioPill = document.getElementById("audio-pill");
+      const bgmToggle = document.getElementById("bgm-toggle");
+      const iconPlay = document.getElementById("icon-play");
+      const iconPause = document.getElementById("icon-pause");
+      const bgmMute = document.getElementById("bgm-mute");
+      const iconVolOn = document.getElementById("icon-vol-on");
+      const iconVolOff = document.getElementById("icon-vol-off");
+      const bgmVolumeSlider = document.getElementById("bgm-volume");
+
+      const VIDEOS = {
+        pokecito: {
+          el: document.getElementById("video-pokecito"),
+          subtitle: "Pokécito — You earned this.",
+          other: "surprise",
+        },
+        surprise: {
+          el: document.getElementById("video-surprise"),
+          subtitle: "Fair enough. Enjoy this instead.",
+          other: "pokecito",
+        },
+      };
+
+      /* ── App State ────────────────────────────────────────────────────── */
+      const DEFAULT_BGM_VOLUME = 0.22;
+      const DUCK_MULTIPLIER = 0.48;
+      const FADE_OUT_MS = 400;
+      const FADE_IN_MS = 620;
+      const REVEAL_PLAYBACK_MS = 3000;
+
+      let activeView = "gate"; // "gate" | "player"
+      let activeKey = null;    // "pokecito" | "surprise" | null
+
+      // BGM state
+      let userVolume = DEFAULT_BGM_VOLUME;
+      let lastNonZeroVolume = DEFAULT_BGM_VOLUME;
+      let userMuted = false;
+      let userPausedBgm = false;
+      let isDucking = false;
+      let isFadingOutForVideo = false;
+      let bgmFadeRaf = 0;
+      let bgmFadeToken = 0;
+      let logicalVolume = DEFAULT_BGM_VOLUME;
+      let gestureUnlockAttached = false;
+
+      // Secondary row reveal tracking (based on actual playback time)
+      let secondaryRevealed = false;
+      let playbackAccumMs = 0;
+      let playbackTickStart = 0;
+      let revealCheckTimer = 0;
+      let subtitleSwapTimer = 0;
+      let fallbackMode = "play"; // "play" | "retry"
+
+      /* ── Safe Volume Helper (handles read-only volume on iOS WKWebView) ─ */
+      function setMediaVolume(val) {
+        const clamped = Math.max(0, Math.min(1, val));
+        logicalVolume = clamped;
+        try {
+          bgm.volume = clamped;
+        } catch (_) {
+          // Read-only in some WebViews
+        }
+      }
+
+      function effectiveTargetVolume() {
+        if (userMuted || userVolume <= 0) return 0;
+        const duckFactor = isDucking && activeView === "gate" ? DUCK_MULTIPLIER : 1;
+        return Math.max(0, Math.min(1, userVolume * duckFactor));
+      }
+
+      function cancelBgmFade() {
+        bgmFadeToken += 1;
+        if (bgmFadeRaf) {
+          cancelAnimationFrame(bgmFadeRaf);
+          bgmFadeRaf = 0;
+        }
+      }
+
+      function fadeBgmTo(target, durationMs, onDone) {
+        cancelBgmFade();
+        const token = bgmFadeToken;
+        const startVol = logicalVolume;
+        const clampedTarget = Math.max(0, Math.min(1, target));
+
+        if (durationMs <= 0 || Math.abs(clampedTarget - startVol) < 0.002) {
+          setMediaVolume(clampedTarget);
+          if (onDone) onDone(true);
+          return;
+        }
+
+        const startTime = performance.now();
+
+        function step(now) {
+          if (token !== bgmFadeToken) {
+            if (onDone) onDone(false);
+            return;
+          }
+          const t = Math.min(1, (now - startTime) / durationMs);
+          // Smooth cubic ease-out for gentle audio transitions
+          const eased = 1 - Math.pow(1 - t, 3);
+          setMediaVolume(startVol + (clampedTarget - startVol) * eased);
+
+          if (t < 1) {
+            bgmFadeRaf = requestAnimationFrame(step);
+          } else {
+            bgmFadeRaf = 0;
+            setMediaVolume(clampedTarget);
+            if (onDone) onDone(true);
+          }
+        }
+
+        bgmFadeRaf = requestAnimationFrame(step);
+      }
+
+      function syncBgmUI() {
+        const isPlaying = !bgm.paused && !bgm.ended && !isFadingOutForVideo;
+        const isEffectivelyMuted = userMuted || userVolume <= 0;
+
+        audioPill.classList.toggle("is-playing", isPlaying);
+        audioPill.classList.toggle("is-muted", isEffectivelyMuted);
+        audioPill.classList.toggle("is-ducked", isDucking && activeView === "gate");
+
+        iconPlay.style.display = isPlaying ? "none" : "block";
+        iconPause.style.display = isPlaying ? "block" : "none";
+        bgmToggle.setAttribute("aria-pressed", String(isPlaying));
+        bgmToggle.setAttribute(
+          "aria-label",
+          isPlaying ? "Pause background music" : "Play background music"
+        );
+
+        iconVolOn.style.display = isEffectivelyMuted ? "none" : "block";
+        iconVolOff.style.display = isEffectivelyMuted ? "block" : "none";
+        bgmMute.setAttribute("aria-pressed", String(isEffectivelyMuted));
+        bgmMute.setAttribute(
+          "aria-label",
+          isEffectivelyMuted ? "Unmute background music" : "Mute background music"
+        );
+
+        const displayVol = userMuted ? 0 : userVolume;
+        bgmVolumeSlider.value = displayVol.toFixed(2);
+        const pct = `${Math.round(displayVol * 100)}%`;
+        document.documentElement.style.setProperty("--vol-pct", pct);
+        bgmVolumeSlider.style.setProperty("--vol-pct", pct);
+      }
+
+      function detachGestureUnlock() {
+        if (!gestureUnlockAttached) return;
+        gestureUnlockAttached = false;
+        document.removeEventListener("click", onFirstGesture);
+        document.removeEventListener("keydown", onFirstGesture);
+      }
+
+      function attachGestureUnlock() {
+        if (gestureUnlockAttached) return;
+        gestureUnlockAttached = true;
+        document.addEventListener("click", onFirstGesture, { passive: true });
+        document.addEventListener("keydown", onFirstGesture, { passive: true });
+      }
+
+      function onFirstGesture(event) {
+        if (activeView !== "gate" || userPausedBgm) {
+          detachGestureUnlock();
+          return;
+        }
+        // Do not start BGM if user's very first tap is on a choice button or inside the audio pill
+        if (
+          event.target &&
+          typeof event.target.closest === "function" &&
+          event.target.closest(".choice-btn, .audio-pill")
+        ) {
+          if (event.target.closest(".choice-btn")) {
+            detachGestureUnlock();
+          }
+          return;
+        }
+        detachGestureUnlock();
+        startBgmWithFade(520);
+      }
+
+      function startBgmWithFade(durationMs) {
+        isFadingOutForVideo = false;
+        const target = effectiveTargetVolume();
+        bgm.muted = userMuted || userVolume <= 0;
+        setMediaVolume(0);
+
+        const playPromise = bgm.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              syncBgmUI();
+              if (activeView === "gate" && !isFadingOutForVideo && !userPausedBgm) {
+                fadeBgmTo(effectiveTargetVolume(), durationMs);
+              } else if (activeView !== "gate") {
+                cancelBgmFade();
+                bgm.pause();
+                setMediaVolume(userVolume);
+                syncBgmUI();
+              }
+            })
+            .catch(() => {
+              setMediaVolume(target);
+              syncBgmUI();
+              if (activeView === "gate" && !userPausedBgm) {
+                attachGestureUnlock();
+              }
+            });
+        } else {
+          syncBgmUI();
+          fadeBgmTo(target, durationMs);
+        }
+      }
+
+      function tryInitialBgmAutoplay() {
+        bgm.muted = false;
+        setMediaVolume(userVolume);
+        syncBgmUI();
+
+        const playPromise = bgm.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              // Autoplay succeeded (rare in IG WebView, common in desktop after permission)
+              syncBgmUI();
+            })
+            .catch(() => {
+              syncBgmUI();
+              attachGestureUnlock();
+            });
+        }
+      }
+
+      function fadeOutAndPauseBgm() {
+        detachGestureUnlock();
+        if (bgm.paused) {
+          isFadingOutForVideo = false;
+          syncBgmUI();
+          return;
+        }
+        isFadingOutForVideo = true;
+        syncBgmUI();
+        fadeBgmTo(0, FADE_OUT_MS, (completed) => {
+          if (!completed) return;
+          bgm.pause();
+          isFadingOutForVideo = false;
+          setMediaVolume(effectiveTargetVolume());
+          syncBgmUI();
+        });
+      }
+
+      function fadeBgmBackIn() {
+        if (userPausedBgm) {
+          syncBgmUI();
+          return;
+        }
+        isFadingOutForVideo = false;
+        const target = effectiveTargetVolume();
+        bgm.muted = userMuted || userVolume <= 0;
+
+        if (!bgm.paused) {
+          fadeBgmTo(target, FADE_IN_MS);
+          syncBgmUI();
+          return;
+        }
+
+        setMediaVolume(0);
+        const playPromise = bgm.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              syncBgmUI();
+              if (activeView === "gate" && !isFadingOutForVideo) {
+                fadeBgmTo(effectiveTargetVolume(), FADE_IN_MS);
+              }
+            })
+            .catch(() => {
+              setMediaVolume(target);
+              syncBgmUI();
+              attachGestureUnlock();
+            });
+        } else {
+          syncBgmUI();
+          fadeBgmTo(target, FADE_IN_MS);
+        }
+      }
+
+      /* ── Audio Pill Controls ──────────────────────────────────────────── */
+      bgmToggle.addEventListener("click", () => {
+        detachGestureUnlock();
+        if (bgm.paused || isFadingOutForVideo) {
+          userPausedBgm = false;
+          isFadingOutForVideo = false;
+          bgm.muted = userMuted || userVolume <= 0;
+          setMediaVolume(0);
+          const p = bgm.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              syncBgmUI();
+              fadeBgmTo(effectiveTargetVolume(), 300);
+            }).catch(() => {
+              setMediaVolume(effectiveTargetVolume());
+              syncBgmUI();
+            });
+          } else {
+            syncBgmUI();
+            fadeBgmTo(effectiveTargetVolume(), 300);
+          }
+        } else {
+          userPausedBgm = true;
+          cancelBgmFade();
+          fadeBgmTo(0, 180, (completed) => {
+            if (!completed) return;
+            bgm.pause();
+            setMediaVolume(effectiveTargetVolume());
+            syncBgmUI();
+          });
+        }
+      });
+
+      bgmMute.addEventListener("click", () => {
+        detachGestureUnlock();
+        if (userMuted || userVolume <= 0) {
+          userMuted = false;
+          if (userVolume <= 0) {
+            userVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : DEFAULT_BGM_VOLUME;
+          }
+          bgm.muted = false;
+          if (!bgm.paused && !isFadingOutForVideo) {
+            fadeBgmTo(effectiveTargetVolume(), 140);
+          } else {
+            setMediaVolume(effectiveTargetVolume());
+          }
+        } else {
+          userMuted = true;
+          bgm.muted = true;
+          cancelBgmFade();
+          setMediaVolume(0);
+        }
+        syncBgmUI();
+      });
+
+      bgmVolumeSlider.addEventListener("input", () => {
+        detachGestureUnlock();
+        const nextVal = parseFloat(bgmVolumeSlider.value);
+        userVolume = Number.isFinite(nextVal) ? Math.max(0, Math.min(1, nextVal)) : DEFAULT_BGM_VOLUME;
+        if (userVolume > 0) {
+          lastNonZeroVolume = userVolume;
+          userMuted = false;
+          bgm.muted = false;
+        } else {
+          userMuted = true;
+          bgm.muted = true;
+        }
+        cancelBgmFade();
+        setMediaVolume(effectiveTargetVolume());
+        syncBgmUI();
+      });
+
+      bgm.addEventListener("play", syncBgmUI);
+      bgm.addEventListener("pause", syncBgmUI);
+
+      /* ── Hover Ducking & Subtle Magnetic Button Feedback ──────────────── */
+      function setDucking(active) {
+        if (isDucking === active) return;
+        isDucking = active;
+        audioPill.classList.toggle("is-ducked", isDucking && activeView === "gate");
+        if (activeView === "gate" && !bgm.paused && !isFadingOutForVideo && !userMuted) {
+          fadeBgmTo(effectiveTargetVolume(), active ? 220 : 320);
+        }
+      }
+
+      choiceButtons.forEach((btn) => {
+        btn.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "mouse") {
+            setDucking(true);
+          }
+        });
+
+        btn.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "mouse") {
+            setDucking(false);
+          }
+          btn.style.setProperty("--tx", "0px");
+          btn.style.setProperty("--ty", "0px");
+        });
+
+        btn.addEventListener("focus", () => {
+          if (canHoverFine) setDucking(true);
+        });
+
+        btn.addEventListener("blur", () => {
+          setDucking(false);
+          btn.style.setProperty("--tx", "0px");
+          btn.style.setProperty("--ty", "0px");
+        });
+
+        if (canHoverFine) {
+          btn.addEventListener("pointermove", (e) => {
+            if (e.pointerType !== "mouse") return;
+            const rect = btn.getBoundingClientRect();
+            const relX = (e.clientX - rect.left) / rect.width;
+            const relY = (e.clientY - rect.top) / rect.height;
+            const tx = (relX - 0.5) * 6;
+            const ty = (relY - 0.5) * 4.5;
+            btn.style.setProperty("--mx", `${(relX * 100).toFixed(1)}%`);
+            btn.style.setProperty("--my", `${(relY * 100).toFixed(1)}%`);
+            btn.style.setProperty("--tx", `${tx.toFixed(2)}px`);
+            btn.style.setProperty("--ty", `${ty.toFixed(2)}px`);
+          });
+        }
+      });
+
+      /* ── Video Loader, Fallback & 3-Second Playback Reveal ────────────── */
+      function setLoader(visible, text) {
+        if (text) loaderLabel.textContent = text;
+        playerLoader.classList.toggle("is-visible", visible);
+        playerLoader.setAttribute("aria-hidden", String(!visible));
+        loaderShimmer.classList.toggle("is-visible", visible);
+      }
+
+      function showFallback(mode, message, buttonText) {
+        fallbackMode = mode;
+        fallbackMsg.textContent = message;
+        fallbackBtnLabel.textContent = buttonText;
+        playerFallback.classList.add("is-visible");
+        playerFallback.setAttribute("aria-hidden", "false");
+        setLoader(false);
+      }
+
+      function hideFallback() {
+        playerFallback.classList.remove("is-visible");
+        playerFallback.setAttribute("aria-hidden", "true");
+      }
+
+      function setSecondaryRevealed(revealed) {
+        secondaryRevealed = revealed;
+        secondaryRow.classList.toggle("is-revealed", revealed);
+        secondaryRow.setAttribute("aria-hidden", String(!revealed));
+      }
+
+      function stopRevealClock() {
+        if (playbackTickStart) {
+          playbackAccumMs += performance.now() - playbackTickStart;
+          playbackTickStart = 0;
+        }
+        if (revealCheckTimer) {
+          clearInterval(revealCheckTimer);
+          revealCheckTimer = 0;
+        }
+      }
+
+      function resetRevealState() {
+        stopRevealClock();
+        playbackAccumMs = 0;
+        setSecondaryRevealed(false);
+      }
+
+      function startRevealClock() {
+        if (secondaryRevealed || playbackTickStart) return;
+        playbackTickStart = performance.now();
+        if (!revealCheckTimer) {
+          revealCheckTimer = setInterval(() => {
+            if (secondaryRevealed || activeView !== "player") {
+              stopRevealClock();
+              return;
+            }
+            const elapsed =
+              playbackAccumMs + (playbackTickStart ? performance.now() - playbackTickStart : 0);
+            if (elapsed >= REVEAL_PLAYBACK_MS) {
+              stopRevealClock();
+              setSecondaryRevealed(true);
+            }
+          }, 120);
+        }
+      }
+
+      function updateSubtitle(text, animate) {
+        clearTimeout(subtitleSwapTimer);
+        if (!animate) {
+          playerSubtitle.classList.remove("is-swapping");
+          playerSubtitle.textContent = text;
+          return;
+        }
+        playerSubtitle.classList.add("is-swapping");
+        subtitleSwapTimer = setTimeout(() => {
+          playerSubtitle.textContent = text;
+          playerSubtitle.classList.remove("is-swapping");
+        }, 180);
+      }
+
+      function pauseAndResetVideo(videoEl, rewind) {
+        try {
+          videoEl.pause();
+          if (rewind && videoEl.readyState >= 1) {
+            videoEl.currentTime = 0;
+          }
+        } catch (_) {
+          // Ignore seek errors on unbuffered media
+        }
+      }
+
+      function bindVideoEvents(key, videoEl) {
+        videoEl.addEventListener("loadstart", () => {
+          if (activeKey === key && activeView === "player") {
+            setLoader(true, "LOADING");
+          }
+        });
+
+        videoEl.addEventListener("waiting", () => {
+          if (activeKey === key && activeView === "player" && !videoEl.paused) {
+            setLoader(true, videoEl.currentTime > 0 ? "BUFFERING" : "LOADING");
+          }
+        });
+
+        videoEl.addEventListener("stalled", () => {
+          if (
+            activeKey === key &&
+            activeView === "player" &&
+            !videoEl.paused &&
+            videoEl.readyState < 3
+          ) {
+            setLoader(true, "BUFFERING");
+          }
+        });
+
+        videoEl.addEventListener("canplay", () => {
+          if (activeKey === key && activeView === "player") {
+            hideFallback();
+            if (!videoEl.paused || videoEl.readyState >= 3) {
+              setLoader(false);
+            }
+          }
+        });
+
+        videoEl.addEventListener("playing", () => {
+          if (activeKey === key && activeView === "player") {
+            hideFallback();
+            setLoader(false);
+            startRevealClock();
+          }
+        });
+
+        videoEl.addEventListener("pause", () => {
+          if (activeKey === key) {
+            stopRevealClock();
+            if (videoEl.readyState >= 3) {
+              setLoader(false);
+            }
+          }
+        });
+
+        videoEl.addEventListener("ended", () => {
+          if (activeKey === key) {
+            stopRevealClock();
+            setLoader(false);
+            if (!secondaryRevealed) {
+              setSecondaryRevealed(true);
+            }
+          }
+        });
+
+        videoEl.addEventListener("error", () => {
+          if (activeKey === key && activeView === "player") {
+            stopRevealClock();
+            showFallback(
+              "retry",
+              "Couldn't load the video right now. Check your connection and try again.",
+              "Retry"
+            );
+          }
+        });
+      }
+
+      Object.entries(VIDEOS).forEach(([key, cfg]) => bindVideoEvents(key, cfg.el));
+
+      /* ── Core View Transitions ────────────────────────────────────────── */
+      function setView(view) {
+        activeView = view;
+        const onGate = view === "gate";
+
+        gateCard.classList.toggle("is-active", onGate);
+        gateCard.classList.toggle("is-hidden", !onGate);
+        gateCard.setAttribute("aria-hidden", String(!onGate));
+        gateCard.inert = !onGate;
+
+        playerCard.classList.toggle("is-active", !onGate);
+        playerCard.classList.toggle("is-hidden", onGate);
+        playerCard.setAttribute("aria-hidden", String(onGate));
+        playerCard.inert = onGate;
+      }
+
+      function playSelectedVideo(key, isSwitch) {
+        const prevKey = activeKey;
+        const target = VIDEOS[key];
+        if (!target) return;
+
+        // Cleanly stop previous video if switching
+        if (prevKey && prevKey !== key) {
+          pauseAndResetVideo(VIDEOS[prevKey].el, false);
+          VIDEOS[prevKey].el.hidden = true;
+        }
+
+        activeKey = key;
+        isDucking = false;
+        audioPill.classList.remove("is-ducked");
+        hideFallback();
+
+        if (!isSwitch) {
+          resetRevealState();
+          updateSubtitle(target.subtitle, false);
+        } else {
+          updateSubtitle(target.subtitle, true);
+        }
+
+        // Smoothly show chosen video element and hide the other
+        Object.entries(VIDEOS).forEach(([k, cfg]) => {
+          cfg.el.hidden = k !== key;
+        });
+
+        // Fade out BGM over ~400ms so it doesn't clash with video audio
+        fadeOutAndPauseBgm();
+
+        // Transition card
+        setView("player");
+
+        // Show matte dark spinner immediately while the MP4 buffers
+        const v = target.el;
+        v.muted = false;
+        const needsLoad = v.readyState === 0;
+        if (needsLoad) {
+          setLoader(true, "LOADING");
+        } else if (v.readyState < 3) {
+          setLoader(true, "BUFFERING");
+        } else {
+          setLoader(false);
+        }
+
+        // Always start cleanly from the beginning when entering from gate
+        if (!isSwitch && v.readyState >= 1 && v.currentTime > 0.2) {
+          try { v.currentTime = 0; } catch (_) {}
+        }
+
+        // Load & play synchronously inside the click handler for Instagram WebView audio unlock
+        if (needsLoad && v.networkState === 0) {
+          v.load();
+        }
+        const playPromise = v.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              if (activeKey === key && activeView === "player") {
+                hideFallback();
+              }
+            })
+            .catch((err) => {
+              if (activeKey !== key || activeView !== "player") return;
+              // AbortError happens when user rapidly switches/goes back — ignore quietly
+              if (err && err.name === "AbortError") return;
+              showFallback(
+                "play",
+                "Playback needs one more tap in this browser.",
+                "Play video"
+              );
+            });
+        }
+      }
+
+      function returnToGate() {
+        stopRevealClock();
+        hideFallback();
+        setLoader(false);
+
+        if (activeKey && VIDEOS[activeKey]) {
+          pauseAndResetVideo(VIDEOS[activeKey].el, true);
+        }
+
+        activeKey = null;
+        setView("gate");
+        fadeBgmBackIn();
+      }
+
+      btnYes.addEventListener("click", () => playSelectedVideo("pokecito", false));
+      btnNo.addEventListener("click", () => playSelectedVideo("surprise", false));
+
+      btnBack.addEventListener("click", returnToGate);
+
+      btnSwitch.addEventListener("click", () => {
+        if (!activeKey) return;
+        const nextKey = VIDEOS[activeKey].other;
+        playSelectedVideo(nextKey, true);
+      });
+
+      fallbackBtn.addEventListener("click", () => {
+        if (!activeKey || !VIDEOS[activeKey]) return;
+        const v = VIDEOS[activeKey].el;
+        hideFallback();
+        setLoader(true, "LOADING");
+        if (fallbackMode === "retry") {
+          v.load();
+        }
+        v.muted = false;
+        const p = v.play();
+        if (p && typeof p.catch === "function") {
+          p.catch((err) => {
+            if (err && err.name === "AbortError") return;
+            showFallback(
+              fallbackMode,
+              "Unable to start playback. Please tap again or check your connection.",
+              fallbackMode === "retry" ? "Retry" : "Play video"
+            );
+          });
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && activeView === "player") {
+          returnToGate();
+        }
+      });
+
+      /* ── Lightweight 60fps Geometric Ring Ambient Canvas ──────────────── */
+      const canvas = document.getElementById("ambient-canvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      if (ctx) {
+        let cw = 0;
+        let ch = 0;
+        let dpr = 1;
+        let animId = 0;
+        let startTs = performance.now();
+
+        const rings = [
+          { rxFactor: 0.34, ryFactor: 0.27, tilt: -0.22, speed: 0.045, phase: 0.4, alpha: 0.088, dash: [140, 260], width: 1, node: true },
+          { rxFactor: 0.46, ryFactor: 0.38, tilt: 0.14, speed: -0.028, phase: 1.9, alpha: 0.064, dash: [220, 340], width: 0.9, node: true },
+          { rxFactor: 0.62, ryFactor: 0.50, tilt: -0.08, speed: 0.018, phase: 3.4, alpha: 0.048, dash: [90, 190], width: 0.85, node: false },
+          { rxFactor: 0.23, ryFactor: 0.23, tilt: 0.32, speed: -0.062, phase: 5.1, alpha: 0.068, dash: [56, 160], width: 0.9, node: true },
+        ];
+
+        function resizeCanvas() {
+          dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          cw = window.innerWidth;
+          ch = window.innerHeight;
+          canvas.width = Math.max(1, Math.floor(cw * dpr));
+          canvas.height = Math.max(1, Math.floor(ch * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawFrame(elapsedSec) {
+          ctx.clearRect(0, 0, cw, ch);
+          const minDim = Math.min(cw, ch);
+          const maxDim = Math.max(cw, ch);
+          const baseScale = Math.max(minDim, maxDim * 0.62);
+
+          const driftX = Math.sin(elapsedSec * 0.11) * 14;
+          const driftY = Math.cos(elapsedSec * 0.09) * 10;
+          const cx = cw * 0.5 + driftX;
+          const cy = ch * 0.5 + driftY;
+
+          for (let i = 0; i < rings.length; i += 1) {
+            const r = rings[i];
+            const rx = baseScale * r.rxFactor;
+            const ry = baseScale * r.ryFactor;
+            const rot = r.tilt + Math.sin(elapsedSec * 0.08 + r.phase) * 0.06 + elapsedSec * r.speed;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rot);
+
+            // Subtle base hairline ellipse
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(154, 204, 218, ${(r.alpha * 0.42).toFixed(4)})`;
+            ctx.lineWidth = r.width;
+            ctx.stroke();
+
+            // Drifting bright arc segment
+            ctx.beginPath();
+            ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            ctx.setLineDash(r.dash);
+            ctx.lineDashOffset = -elapsedSec * (12 + i * 3.5);
+            ctx.strokeStyle = `rgba(130, 202, 218, ${r.alpha.toFixed(4)})`;
+            ctx.lineWidth = r.width;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Delicate orbiting slate-cyan node
+            if (r.node) {
+              const theta = elapsedSec * (r.speed * 2.1) + r.phase;
+              const nx = Math.cos(theta) * rx;
+              const ny = Math.sin(theta) * ry;
+              ctx.beginPath();
+              ctx.arc(nx, ny, 1.6, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(156, 220, 234, ${(r.alpha * 2.7).toFixed(4)})`;
+              ctx.fill();
+            }
+
+            ctx.restore();
+          }
+        }
+
+        function tick(now) {
+          drawFrame((now - startTs) / 1000);
+          animId = requestAnimationFrame(tick);
+        }
+
+        function startCanvasLoop() {
+          if (prefersReducedMotion || animId) return;
+          startTs = performance.now();
+          animId = requestAnimationFrame(tick);
+        }
+
+        function stopCanvasLoop() {
+          if (animId) {
+            cancelAnimationFrame(animId);
+            animId = 0;
+          }
+        }
+
+        resizeCanvas();
+        drawFrame(0);
+        startCanvasLoop();
+
+        let resizeTimer = 0;
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            resizeCanvas();
+            if (prefersReducedMotion) drawFrame(0);
+          }, 120);
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            stopCanvasLoop();
+          } else if (!prefersReducedMotion) {
+            startCanvasLoop();
+          }
+        });
+      }
+
+      /* ── Boot ─────────────────────────────────────────────────────────── */
+      syncBgmUI();
+      tryInitialBgmAutoplay();
+    })();
+  </script>
+</body>
+</html>
