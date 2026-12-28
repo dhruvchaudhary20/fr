@@ -565,7 +565,7 @@
       display: none;
     }
 
-    /* Buffering / Loading Overlay */
+    /* Buffering / Loading Overlay — opaque matte so native browser spinner never bleeds through */
     .player-loader {
       position: absolute;
       inset: 0;
@@ -573,10 +573,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 13px;
-      background: rgba(13, 16, 21, 0.72);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: var(--player-matte);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s ease;
@@ -587,61 +584,12 @@
       opacity: 1;
     }
 
-    .wave-loader {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      height: 36px;
-      padding: 0 4px;
-    }
-
-    .wave-blade {
-      width: 2.2px;
-      height: 32px;
-      border-radius: 999px;
-      background: linear-gradient(
-        180deg,
-        rgba(144, 210, 224, 0.16) 0%,
-        rgba(168, 224, 236, 0.92) 50%,
-        rgba(144, 210, 224, 0.16) 100%
-      );
-      transform-origin: center center;
-      transform: scaleY(0.18);
-      opacity: 0.42;
-      animation: blade-wave 1.28s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-      will-change: transform, opacity;
-    }
-
-    .wave-blade:nth-child(1) { animation-delay: 0s;    --blade-peak: 0.46; }
-    .wave-blade:nth-child(2) { animation-delay: 0.11s; --blade-peak: 0.72; }
-    .wave-blade:nth-child(3) { animation-delay: 0.22s; --blade-peak: 0.92; }
-    .wave-blade:nth-child(4) { animation-delay: 0.33s; --blade-peak: 1.00; }
-    .wave-blade:nth-child(5) { animation-delay: 0.44s; --blade-peak: 0.92; }
-    .wave-blade:nth-child(6) { animation-delay: 0.55s; --blade-peak: 0.72; }
-    .wave-blade:nth-child(7) { animation-delay: 0.66s; --blade-peak: 0.46; }
-
-    @keyframes blade-wave {
-      0%, 100% {
-        transform: scaleY(0.16);
-        opacity: 0.26;
-      }
-      45% {
-        transform: scaleY(var(--blade-peak));
-        opacity: 0.94;
-      }
-      75% {
-        transform: scaleY(0.24);
-        opacity: 0.36;
-      }
-    }
-
     .loader-label {
       font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-      font-size: 0.64rem;
-      letter-spacing: 0.2em;
+      font-size: 0.66rem;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--text-subtle);
     }
 
     .loader-shimmer {
@@ -649,7 +597,8 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 1.5px;
+      height: 2px;
+      background: rgba(144, 210, 224, 0.08);
       overflow: hidden;
       opacity: 0;
       pointer-events: none;
@@ -665,14 +614,15 @@
       content: "";
       position: absolute;
       inset: 0;
-      width: 42%;
+      width: 44%;
       background: linear-gradient(
         90deg,
         transparent 0%,
-        rgba(144, 210, 224, 0.72) 50%,
+        rgba(144, 210, 224, 0.85) 50%,
         transparent 100%
       );
-      animation: shimmer 1.35s ease-in-out infinite;
+      box-shadow: 0 0 12px rgba(109, 187, 205, 0.45);
+      animation: shimmer 1.35s cubic-bezier(0.42, 0, 0.58, 1) infinite;
     }
 
     @keyframes shimmer {
@@ -1255,7 +1205,6 @@
     @media (prefers-reduced-motion: reduce) {
       .glow-orb,
       .audio-pill.is-playing:not(.is-muted) .eq-bar,
-      .wave-blade,
       .loader-shimmer::after {
         animation: none !important;
       }
@@ -1395,15 +1344,6 @@
 
           <!-- Matte dark buffering overlay -->
           <div class="player-loader" id="player-loader" aria-live="polite" aria-hidden="true">
-            <div class="wave-loader" aria-hidden="true">
-              <span class="wave-blade"></span>
-              <span class="wave-blade"></span>
-              <span class="wave-blade"></span>
-              <span class="wave-blade"></span>
-              <span class="wave-blade"></span>
-              <span class="wave-blade"></span>
-              <span class="wave-blade"></span>
-            </div>
             <span class="loader-label" id="loader-label">LOADING</span>
           </div>
           <div class="loader-shimmer" id="loader-shimmer" aria-hidden="true"></div>
