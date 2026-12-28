@@ -521,6 +521,8 @@
       display: block;
       transition: transform 0.38s var(--ease-out-expo);
       pointer-events: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
     }
 
     /* Measured bbox of Pokéball black ring is 880/1024 → scale 1.22 trims any white edge cleanly */
@@ -557,6 +559,9 @@
       box-shadow:
         0 18px 44px -18px rgba(0, 0, 0, 0.85),
         inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .player-video {
@@ -565,6 +570,10 @@
       display: block;
       object-fit: contain;
       background-color: var(--player-matte);
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .player-video[hidden] {
@@ -826,6 +835,9 @@
       box-shadow:
         0 14px 36px -12px rgba(0, 0, 0, 0.75),
         inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
       opacity: 0;
       transform: translate3d(0, 10px, 0);
       animation: pill-enter 0.75s var(--ease-out-expo) 0.42s forwards;
@@ -1167,7 +1179,7 @@
   <div class="vignette-overlay" aria-hidden="true"></div>
 
   <!-- Background music element -->
-  <audio id="bgm-audio" src="supersonic-rocket-ship.mp3" loop preload="auto"></audio>
+  <audio id="bgm-audio" src="supersonic-rocket-ship.mp3" loop preload="auto" controlsList="nodownload"></audio>
 
   <!-- Centered Interactive Stage -->
   <main class="stage">
@@ -1247,6 +1259,9 @@
             playsinline
             webkit-playsinline
             controls
+            controlsList="nodownload"
+            disablePictureInPicture
+            draggable="false"
             hidden
           ></video>
 
@@ -1258,6 +1273,9 @@
             playsinline
             webkit-playsinline
             controls
+            controlsList="nodownload"
+            disablePictureInPicture
+            draggable="false"
             hidden
           ></video>
 
@@ -2098,9 +2116,28 @@
         }
       });
 
+      /* ── Casual Download / Save Deterrence ────────────────────────────── */
+      document.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+      });
+
+      document.addEventListener("dragstart", (e) => {
+        if (
+          e.target &&
+          typeof e.target.closest === "function" &&
+          e.target.closest("video, audio, img, .video-frame, .audio-pill")
+        ) {
+          e.preventDefault();
+        }
+      });
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && activeView === "player") {
           returnToGate();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+          e.preventDefault();
         }
       });
 
